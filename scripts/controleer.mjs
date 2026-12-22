@@ -1,5 +1,5 @@
 // Controle van de schemabibliotheek. Dezelfde regels als de import in de app (src/schemaimport.js en
-// src/intervalregels.js in Moto Service Check) en dezelfde vergelijkregel als de app (#92). Houd ze gelijk.
+// src/intervalregels.js, en voor de vering src/veringbibliotheek.js en src/vering.js in Moto Service Check) en dezelfde vergelijkregel als de app (#92). Houd ze gelijk.
 // Gebruik: node scripts/controleer.mjs   (geen afhankelijkheden; Node 18+)
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -73,6 +73,76 @@ export function controleerSchema(data, waar) {
   });
 }
 
+const SCHROEVEN = ['voor-preload', 'voor-rebound', 'voor-compressie', 'achter-preload', 'achter-rebound', 'achter-compressie'];
+const MAX_AANTAL = { kliks: 99, slagen: 30 };
+const MAX_TEKST = 300;
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const isObject = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
+const uiterste = (x) => x === 'links' || x === 'rechts';
+/** Een aantal: hele kliks, of slagen per kwart. */
+const aantalGoed = (x, eenheid) => typeof x === 'number' && x >= 0 && x <= MAX_AANTAL[eenheid] && Number.isInteger(eenheid === 'kliks' ? x : x * 4);
+
+function tekstFout(w, veld, x, { max = MAX_TEKST, verplicht = true } = {}) {
+  if (x == null && !verplicht) return;
+  if (typeof x !== 'string' || !x.trim()) fout(w, `"${veld}" ontbreekt of is geen tekst`);
+  else if (x.length > max) fout(w, `"${veld}" is te lang (maximaal ${max} tekens, nu ${x.length})`);
+}
+function opmerkingenFout(w, x) {
+  if (x == null) return;
+  if (!Array.isArray(x) || x.length > 10) return fout(w, '"opmerkingen" moet een lijst van hooguit 10 teksten zijn');
+  x.forEach((o, i) => tekstFout(w, `opmerkingen ${i + 1}`, o));
+}
+
+/** Veringinstellingen (app #227). */
+export function controleerVering(data, waar) {
+  if (!isObject(data) || data.formaat !== 'moto-service-vering') return fout(waar, '"formaat" moet "moto-service-vering" zijn');
+  if (data.versie !== 1) fout(waar, '"versie" moet 1 zijn');
+  tekstFout(waar, 'naam', data.naam, { max: 100 });
+  tekstFout(waar, 'bron', data.bron);
+  if (typeof data.bron === 'string' && !/\bp\. ?\d/.test(data.bron)) fout(waar, '"bron" noemt geen paginanummer (bijvoorbeeld "p. 120-126")');
+  opmerkingenFout(waar, data.opmerkingen);
+  if (!Array.isArray(data.uitvoeringen) || !data.uitvoeringen.length || data.uitvoeringen.length > 10) return fout(waar, '"uitvoeringen" moet een lijst van 1 tot 10 zijn');
+  const ids = new Set();
+  data.uitvoeringen.forEach((u, i) => {
+    const w = `${waar}, uitvoering ${i + 1}${u?.naam ? ` (${u.naam})` : ''}`;
+    if (!isObject(u)) return fout(w, 'geen geldige uitvoering');
+    if (typeof u.id !== 'string' || !ID.test(u.id)) fout(w, '"id" moet kleine letters, cijfers en streepjes zijn');
+    else if (ids.has(u.id)) fout(w, 'id komt twee keer voor');
+    ids.add(u.id);
+    tekstFout(w, 'naam', u.naam, { max: 40 });
+    opmerkingenFout(w, u.opmerkingen);
+    if (!isObject(u.schroeven) || !Object.keys(u.schroeven).length) return fout(w, '"schroeven" ontbreekt of is leeg');
+    for (const [code, s] of Object.entries(u.schroeven)) {
+      const ws = `${w}, ${code}`;
+      if (!SCHROEVEN.includes(code)) { fout(ws, `onbekende stelschroef (kies uit ${SCHROEVEN.join(', ')})`); continue; }
+      if (!isObject(s) || typeof s.verstelbaar !== 'boolean') { fout(ws, '"verstelbaar" moet true of false zijn'); continue; }
+      tekstFout(ws, 'plek', s.plek, { verplicht: false });
+      tekstFout(ws, 'opmerking', s.opmerking, { verplicht: false });
+      if (!s.verstelbaar) continue;
+      if (!Object.hasOwn(MAX_AANTAL, s.eenheid)) fout(ws, '"eenheid" moet "kliks" of "slagen" zijn');
+      if (!uiterste(s.tel)) fout(ws, '"tel" moet "links" of "rechts" zijn');
+      if (s.max != null && !(aantalGoed(s.max, s.eenheid) && s.max > 0)) fout(ws, '"max" is ongeldig');
+    }
+    if (!Array.isArray(u.presets)) return fout(w, '"presets" moet een lijst zijn');
+    const namen = new Set();
+    u.presets.forEach((p, j) => {
+      const wp = `${w}, preset ${j + 1}${p?.naam ? ` (${p.naam})` : ''}`;
+      if (!isObject(p)) return fout(wp, 'geen geldige preset');
+      tekstFout(wp, 'naam', p.naam, { max: 15 });
+      tekstFout(wp, 'opmerking', p.opmerking, { verplicht: false });
+      const sleutel = naamSleutel(p.naam);
+      if (namen.has(sleutel)) fout(wp, 'naam komt twee keer voor');
+      namen.add(sleutel);
+      if (!isObject(p.standen) || !Object.keys(p.standen).length) return fout(wp, '"standen" ontbreekt of is leeg');
+      for (const [code, stand] of Object.entries(p.standen)) {
+        const s = Object.hasOwn(u.schroeven, code) ? u.schroeven[code] : null;
+        if (!s?.verstelbaar) fout(wp, `"${code}" is geen verstelbare schroef van deze uitvoering`);
+        else if (!uiterste(stand) && !(aantalGoed(stand, s.eenheid) && (s.max == null || stand <= s.max))) fout(wp, `de stand van "${code}" is ongeldig (${JSON.stringify(stand)})`);
+      }
+    });
+  });
+}
+
 function leesJson(pad, waar) {
   if (!existsSync(pad)) { fout(waar, 'bestand bestaat niet'); return null; }
   const tekst = readFileSync(pad);
@@ -85,10 +155,17 @@ if (index) {
   if (index.formaat !== 'moto-service-bibliotheek') fout('index.json', '"formaat" moet "moto-service-bibliotheek" zijn');
   if (index.versie !== 1) fout('index.json', '"versie" moet 1 zijn');
   if (!Array.isArray(index.schemas)) fout('index.json', '"schemas" moet een lijst zijn');
+  if (index.veringen != null && !Array.isArray(index.veringen)) fout('index.json', '"veringen" moet een lijst zijn');
+  controleerLijst(index.schemas, { soort: 'schema', map: 'schemas', versie: 'schemaVersie', controleer: controleerSchema });
+  controleerLijst(index.veringen, { soort: 'vering', map: 'vering', versie: 'veringVersie', controleer: controleerVering });
+}
+
+/** Controleert één lijst uit de index (`schemas` of `veringen`) met de bestanden erbij; id's en bouwjaren gelden per lijst. */
+function controleerLijst(lijst, { soort, map, versie, controleer }) {
   const ids = new Set();
   const reeksen = [];
-  (index.schemas ?? []).forEach((s, i) => {
-    const w = `index.json, schema ${i + 1}${s?.id ? ` (${s.id})` : ''}`;
+  (Array.isArray(lijst) ? lijst : []).forEach((s, i) => {
+    const w = `index.json, ${soort} ${i + 1}${s?.id ? ` (${s.id})` : ''}`;
     if (!s || typeof s !== 'object') return fout(w, 'geen geldig item');
     if (typeof s.id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id)) fout(w, '"id" moet kleine letters, cijfers en streepjes zijn');
     else if (ids.has(s.id)) fout(w, 'id komt twee keer voor');
@@ -98,11 +175,11 @@ if (index) {
     if (!Array.isArray(s.typen) || !s.typen.length || s.typen.some((t) => !normaliseer(t))) fout(w, '"typen" moet een lijst met minstens één typenaam zijn');
     if (!geheel(s.bouwjaarVan) || s.bouwjaarVan < 1900) fout(w, '"bouwjaarVan" moet een jaartal zijn');
     if (s.bouwjaarTot !== null && (!geheel(s.bouwjaarTot) || s.bouwjaarTot < s.bouwjaarVan)) fout(w, '"bouwjaarTot" moet een jaartal ≥ bouwjaarVan zijn, of null');
-    if (!geheel(s.schemaVersie) || s.schemaVersie < 1) fout(w, '"schemaVersie" moet een geheel getal ≥ 1 zijn');
-    if (typeof s.bestand !== 'string' || !s.bestand.startsWith('schemas/') || !s.bestand.endsWith('.json')) fout(w, '"bestand" moet schemas/<naam>.json zijn');
+    if (!geheel(s[versie]) || s[versie] < 1) fout(w, `"${versie}" moet een geheel getal ≥ 1 zijn`);
+    if (typeof s.bestand !== 'string' || !s.bestand.startsWith(`${map}/`) || !s.bestand.endsWith('.json') || s.bestand.includes('..')) fout(w, `"bestand" moet ${map}/<naam>.json zijn`);
     else {
       const schema = leesJson(resolve(ROOT, s.bestand), s.bestand);
-      if (schema) controleerSchema(schema, s.bestand);
+      if (schema) controleer(schema, s.bestand);
     }
     if (Array.isArray(s.typen) && geheel(s.bouwjaarVan)) {
       const tot = s.bouwjaarTot ?? 9999;
@@ -122,4 +199,4 @@ if (fouten.length) {
   console.error(`✗ ${fouten.length} fout(en):\n- ${fouten.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`✓ Bibliotheek in orde (${index?.schemas?.length ?? 0} schema's).`);
+console.log(`✓ Bibliotheek in orde (${index?.schemas?.length ?? 0} schema's, ${index?.veringen?.length ?? 0} veringen).`);
