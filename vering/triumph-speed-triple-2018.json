@@ -1,0 +1,202 @@
+{
+  "formaat": "moto-service-vering",
+  "versie": 1,
+  "naam": "Triumph Speed Triple 1050 S en RS (2018–2020)",
+  "bron": "Triumph Owner's Handbook Speed Triple S / RS, 3855531-EN issue 1, p. 120-126",
+  "uitvoeringen": [
+    {
+      "id": "s",
+      "naam": "S",
+      "opmerkingen": [
+        "Voorpreload: de tabel noemt 8 slagen (p. 120), de tekst noemt 7,5 als fabrieksstand (p. 122). De presets volgen de tabel. Vraag het na bij je dealer.",
+        "Zet de linker- en rechterpoot altijd op dezelfde stand (p. 120-121)."
+      ],
+      "schroeven": {
+        "voor-preload": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "links",
+          "plek": "boven op beide vorkpoten"
+        },
+        "voor-rebound": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "rechts",
+          "plek": "boven op beide vorkpoten"
+        },
+        "voor-compressie": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "rechts",
+          "plek": "onderaan beide vorkpoten, bij de wielas"
+        },
+        "achter-preload": {
+          "verstelbaar": false,
+          "opmerking": "Niet zelf verstellen: het handboek waarschuwt dat dit tot gevaarlijk rijgedrag en een ongeluk kan leiden (p. 126)."
+        },
+        "achter-rebound": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "rechts",
+          "plek": "onderaan de demper, linkerkant"
+        },
+        "achter-compressie": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "rechts",
+          "plek": "onder het reservoir van de demper"
+        }
+      },
+      "presets": [
+        {
+          "naam": "Straat",
+          "standen": {
+            "voor-preload": 8,
+            "voor-rebound": 2.5,
+            "voor-compressie": 2,
+            "achter-rebound": 2.5,
+            "achter-compressie": 2
+          }
+        },
+        {
+          "naam": "Comfort",
+          "opmerking": "Demping: maximaal dit aantal slagen, tenzij de schroef al helemaal is uitgedraaid (p. 120).",
+          "standen": {
+            "voor-preload": 8,
+            "voor-rebound": 2.75,
+            "voor-compressie": 3,
+            "achter-rebound": 2.75,
+            "achter-compressie": 3
+          }
+        },
+        {
+          "naam": "Sport",
+          "standen": {
+            "voor-preload": 8,
+            "voor-rebound": 1.5,
+            "voor-compressie": 1.5,
+            "achter-rebound": 1.5,
+            "achter-compressie": 1.5
+          }
+        },
+        {
+          "naam": "Circuit",
+          "standen": {
+            "voor-preload": 8,
+            "voor-rebound": 1,
+            "voor-compressie": 0.5,
+            "achter-rebound": 0.75,
+            "achter-compressie": 0.5
+          }
+        },
+        {
+          "naam": "Duo",
+          "standen": {
+            "voor-preload": 8,
+            "voor-rebound": 1.5,
+            "voor-compressie": 1.5,
+            "achter-rebound": 1,
+            "achter-compressie": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rs",
+      "naam": "RS",
+      "opmerkingen": [
+        "Voorpreload: de tabel noemt 7 slagen (p. 121), de tekst noemt 8,5 als fabrieksstand (p. 122). De presets volgen de tabel. Vraag het na bij je dealer.",
+        "Kliks tellen: de tabel telt de eerste klik als 1 (p. 121), de uitleg telt de eerste stop als 0 (p. 123-126). Dat scheelt één klik. Vraag het na bij je dealer.",
+        "Zet de linker- en rechterpoot altijd op dezelfde stand (p. 120-121)."
+      ],
+      "schroeven": {
+        "voor-preload": {
+          "verstelbaar": true,
+          "eenheid": "slagen",
+          "tel": "links",
+          "plek": "boven op beide vorkpoten"
+        },
+        "voor-rebound": {
+          "verstelbaar": true,
+          "eenheid": "kliks",
+          "tel": "rechts",
+          "plek": "boven op de rechterpoot (3 mm inbus)"
+        },
+        "voor-compressie": {
+          "verstelbaar": true,
+          "eenheid": "kliks",
+          "tel": "rechts",
+          "plek": "boven op de linkerpoot (3 mm inbus)"
+        },
+        "achter-preload": {
+          "verstelbaar": false,
+          "opmerking": "Niet zelf verstellen: het handboek waarschuwt dat dit tot gevaarlijk rijgedrag en een ongeluk kan leiden (p. 126)."
+        },
+        "achter-rebound": {
+          "verstelbaar": true,
+          "eenheid": "kliks",
+          "tel": "rechts",
+          "plek": "zwarte knop bij het reservoir, linkerkant"
+        },
+        "achter-compressie": {
+          "verstelbaar": true,
+          "eenheid": "kliks",
+          "tel": "rechts",
+          "plek": "gouden knop bij het reservoir, linkerkant"
+        }
+      },
+      "presets": [
+        {
+          "naam": "Straat",
+          "standen": {
+            "voor-preload": 7,
+            "voor-rebound": 16,
+            "voor-compressie": 19,
+            "achter-rebound": 16,
+            "achter-compressie": 19
+          }
+        },
+        {
+          "naam": "Comfort",
+          "standen": {
+            "voor-preload": 7,
+            "voor-rebound": 16,
+            "voor-compressie": 26,
+            "achter-rebound": 16,
+            "achter-compressie": "links"
+          }
+        },
+        {
+          "naam": "Sport",
+          "standen": {
+            "voor-preload": 7,
+            "voor-rebound": 11,
+            "voor-compressie": 16,
+            "achter-rebound": 11,
+            "achter-compressie": 18
+          }
+        },
+        {
+          "naam": "Circuit",
+          "standen": {
+            "voor-preload": 7,
+            "voor-rebound": 9,
+            "voor-compressie": 9,
+            "achter-rebound": 7,
+            "achter-compressie": 7
+          }
+        },
+        {
+          "naam": "Duo",
+          "standen": {
+            "voor-preload": 7,
+            "voor-rebound": 10,
+            "voor-compressie": 12,
+            "achter-rebound": 8,
+            "achter-compressie": 15
+          }
+        }
+      ]
+    }
+  ]
+}

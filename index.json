@@ -2,5 +2,23 @@
   "formaat": "moto-service-bibliotheek",
   "versie": 1,
   "schemas": [],
-  "veringen": []
+  "veringen": [
+    {
+      "id": "triumph-speed-triple-2018",
+      "naam": "Triumph Speed Triple 1050 S en RS (2018–2020)",
+      "merk": "TRIUMPH",
+      "typen": [
+        "SPEED TRIPLE",
+        "SPEED TRIPLE S",
+        "SPEED TRIPLE RS",
+        "SPEED TRIPLE 1050",
+        "SPEED TRIPLE 1050 S",
+        "SPEED TRIPLE 1050 RS"
+      ],
+      "bouwjaarVan": 2018,
+      "bouwjaarTot": 2020,
+      "bestand": "vering/triumph-speed-triple-2018.json",
+      "veringVersie": 1
+    }
+  ]
 }
